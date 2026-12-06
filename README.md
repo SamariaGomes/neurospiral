@@ -5,11 +5,16 @@
 
 ---
 
+## 🔗 Links do Projeto
+
+* **Aplicação Online (Demonstração Interativa):** [https://samariagomes.github.io/neurospiral/](https://samariagomes.github.io/neurospiral/)
+* **Repositório Oficial (Código-Fonte):** [https://github.com/SamariaGomes/neurospiral](https://github.com/SamariaGomes/neurospiral)
+
+---
+
 ## 🎯 Visão Geral
 
-O **NeuroSpiral** é uma ferramenta web interativa que transforma o clássico teste clínico da **Espiral de Arquimedes** em uma avaliação cinemática quantitativa e acessível. Executado diretamente no navegador sem necessidade de hardware especializado, o sistema captura coordenadas espaço-temporais $(x, y, t)$ a ~60 Hz e extrai biomarcadores motores objetivos em tempo real.
-
-🔗 **Acesse a Demonstração Online:** `[INSIRA AQUI O LINK DO SEU GITHUB PAGES]`
+O **NeuroSpiral** é uma ferramenta web interativa que transforma o clássico teste clínico da **Espiral de Arquimedes** em uma avaliação cinemática quantitativa e acessível. Executado diretamente no navegador sem necessidade de hardware especializado ou instalação, o sistema captura coordenadas espaço-temporais $(x, y, t)$ a ~60 Hz e extrai biomarcadores motores objetivos em tempo real.
 
 ---
 
@@ -30,7 +35,7 @@ O motor analítico do NeuroSpiral converte o traçado cartesiano $(x_i, y_i, t_i
 | Biomarcador | Cálculo Matemático | Correlato Fisiológico |
 | :--- | :--- | :--- |
 | **Desvio Radial (RMSE)** | $\sqrt{\frac{1}{N}\sum_{i=1}^{N} (r_{real,i} - r_{ideal}(\theta_i))^2}$ | Dismetria e controle motor cerebelar/estriatal |
-| **Velocidade Angular Média** | $\omega = \frac{\sum |\Delta \theta|}{\Delta t_{total}}$ (rad/s) | Bradicinesia e hipoativação da via direta |
+| **Velocidade Angular Média** | $\omega = \frac{\sum \vert{}\Delta \theta\vert{}}{\Delta t_{total}}$ (rad/s) | Bradicinesia e hipoativação da via direta |
 | **Frequência de Tremor** | Transformada Discreta de Fourier (DFT) sobre o erro radial $e(t)$ | Oscilações patológicas tálamo-corticais (4–6 Hz vs. 8–12 Hz) |
 | **Índice de Fluidez (Jerk)** | Derivada discreta de segunda ordem do erro radial | Suavidade da modulação motora em $M_1$ |
 
@@ -41,25 +46,9 @@ O motor analítico do NeuroSpiral converte o traçado cartesiano $(x_i, y_i, t_i
 
 ---
 
-## 🚀 Como Executar Localmente
+## 🗂️ Estrutura do Projeto
 
-Nenhuma instalação ou servidor é necessário:
-
-1. Clone este repositório ou baixe o arquivo `index.html`.
-2. Abra o arquivo `index.html` em qualquer navegador moderno (Chrome, Firefox, Edge, Safari).
-3. Partindo do ponto azul central, desenhe sobre a espiral pontilhada ou utilize os botões de simulação.
-
----
-
-## ⚠️ Ética e Pesquisa Responsável
-
-Esta aplicação possui caráter estritamente **educacional, experimental e de triagem cinemática preliminar**. Variáveis periféricas (como atrito do dispositivo, fadiga muscular e ergonomia) afetam a captura do traço. O **NeuroSpiral não substitui avaliação médica especializada nem fornece diagnóstico clínico**.
-
----
-
-## 📚 Referências Científicas
-
-1. Pullman, S. L. (1998). *Spiral analysis: a new technique for measuring tremor with a digitizing tablet*. Movement Disorders, 13(S3), 85–89.
-2. Saunders-Pullman, R., et al. (2008). *Validity of spiral analysis in early Parkinson's disease*. Movement Disorders, 23(4), 531–537.
-3. Kandel, E. R., Koester, J. D., Mack, S. H., & Siegelbaum, S. A. (2021). *Principles of Neural Science* (6th ed.). McGraw-Hill.
-4. DeLong, M. R., & Wichmann, T. (2007). *Circuits and circuit disorders of the basal ganglia*. Archives of Neurology, 64(1), 20–24.
+```text
+neurospiral/
+├── index.html    # Aplicação completa (Interface HTML5 Canvas, estilos CSS3 e motor cinemático JS)
+└── README.md     # Documentação científica, arquitetura matemática e referências
