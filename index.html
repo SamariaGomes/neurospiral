@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeuroSpiral — Biomarcadores Cinemáticos Digitais</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #f4f7fb; --card: #ffffff; --primary: #1e40af; --accent: #0ea5e9;
+      --text: #1e293b; --muted: #64748b; --border: #e2e8f0;
+      --warning: #fef3c7; --warning-border: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; }
+    header { background: linear-gradient(135deg, #0f172a, #1e3a8a); color: white; padding: 2rem 1.5rem; text-align: center; }
+    .badge { background: rgba(14, 165, 233, 0.2); border: 1px solid #38bdf8; color: #bae6fd; padding: 0.25rem 0.75rem; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+    header h1 { font-size: 2.2rem; margin: 0.5rem 0 0.25rem; }
+    header p { color: #cbd5e1; max-width: 650px; margin: 0 auto; }
+    .container { max-width: 1200px; margin: 2rem auto; padding: 0 1rem; display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.5rem; }
+    .full-width { grid-column: 1 / -1; }
+    .card { background: var(--card); border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05); border: 1px solid var(--border); }
+    .card-header h2 { font-size: 1.25rem; color: var(--primary); margin-bottom: 0.25rem; }
+    .card-header p { font-size: 0.9rem; color: var(--muted); margin-bottom: 1rem; }
+    .canvas-wrapper { display: flex; justify-content: center; background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 8px; padding: 0.5rem; }
+    canvas#spiralCanvas { cursor: crosshair; touch-action: none; }
+    .controls { margin-top: 1rem; display: flex; flex-direction: column; gap: 0.75rem; }
+    .sim-group { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; font-size: 0.85rem; color: var(--muted); }
+    .btn { padding: 0.5rem 0.9rem; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; transition: 0.2s; }
+    .btn.secondary { background: #e2e8f0; color: var(--text); }
+    .btn.secondary:hover { background: #cbd5e1; }
+    .btn.sim { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; }
+    .btn.sim:hover { background: var(--primary); color: white; }
+    .metrics-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; margin-bottom: 1rem; }
+    .metric-box { background: #f8fafc; padding: 0.85rem; border-radius: 8px; border: 1px solid var(--border); }
+    .metric-label { display: block; font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .metric-value { display: block; font-size: 1.4rem; color: var(--primary); margin: 0.2rem 0; }
+    .metric-box small { font-size: 0.75rem; color: var(--muted); }
+    .chart-container { height: 190px; margin-bottom: 1rem; }
+    .insight-box { background: #eff6ff; border-left: 4px solid var(--primary); padding: 0.9rem; border-radius: 6px; font-size: 0.9rem; }
+    .science-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 1rem 0; }
+    .science-grid h3 { font-size: 1rem; margin-bottom: 0.4rem; color: #0f172a; }
+    .science-grid p { font-size: 0.9rem; color: #334155; }
+    .disclaimer { background: var(--warning); border: 1px solid var(--warning-border); padding: 0.75rem 1rem; border-radius: 6px; font-size: 0.85rem; color: #78350f; }
+    @media (max-width: 850px) { .container, .science-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-content">
+      <span class="badge">NeuroQuest 2026 • Distúrbios Neurológicos & Neurociência Computacional</span>
+      <h1>NeuroSpiral</h1>
+      <p>Análise Cinemática de Espiral de Arquimedes para Triagem Preliminar de Biomarcadores Motores</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="card canvas-section">
+      <div class="card-header">
+        <h2>1. Teste Motor da Espiral</h2>
+        <p>Partindo do centro azul, trace sobre a espiral-guia até a borda externa.</p>
+      </div>
+      <div class="canvas-wrapper">
+        <canvas id="spiralCanvas" width="420" height="420"></canvas>
+      </div>
+      <div class="controls">
+        <button id="clearBtn" class="btn secondary">Limpar Tela</button>
+        <div class="sim-group">
+          <span>Simular Padrões Clínicos:</span>
+          <button class="btn sim" data-mode="healthy">Controle Saudável</button>
+          <button class="btn sim" data-mode="tremor">Tremor (5 Hz)</button>
+          <button class="btn sim" data-mode="bradykinesia">Bradicinesia + Micrografia</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card metrics-section">
+      <div class="card-header">
+        <h2>2. Extração de Biomarcadores Cinemáticos</h2>
+        <p id="statusText">Aguardando traçado ou simulação para análise...</p>
+      </div>
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <span class="metric-label">Desvio Radial (RMSE)</span>
+          <strong id="rdiVal" class="metric-value">-- px</strong>
+          <small>Coordenação cerebelar e estriatal</small>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Velocidade Angular Média</span>
+          <strong id="velVal" class="metric-value">-- rad/s</strong>
+          <small>Indicador de bradicinesia (via indireta)</small>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Frequência Dominante de Tremor</span>
+          <strong id="freqVal" class="metric-value">-- Hz</strong>
+          <small>Oscilação tálamo-cortical (4–6 Hz = alerta)</small>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">Índice de Fluidez (Jerk)</span>
+          <strong id="jerkVal" class="metric-value">--</strong>
+          <small>Suavidade da ativação em M1</small>
+        </div>
+      </div>
+      <div class="chart-container">
+        <canvas id="deviationChart"></canvas>
+      </div>
+      <div id="clinicalInsight" class="insight-box">
+        <strong>Interpretação Neurofisiológica:</strong> Desenhe a espiral ou selecione um modelo de simulação para visualizar a correlação com os circuitos dos núcleos da base.
+      </div>
+    </section>
+
+    <section class="card science-section full-width">
+      <h2>3. Base Neurobiológica e Metodologia</h2>
+      <div class="science-grid">
+        <div>
+          <h3>Circuito Nigroestriatal e Núcleos da Base</h3>
+          <p>Na Doença de Parkinson, a degeneração de neurônios dopaminérgicos na <em>substantia nigra pars compacta</em> reduz a ativação dos receptores D1 (via direta excitatória) e desinibe os receptores D2 (via indireta inibitória). Isso gera hiperatividade do Globo Pálido Interno (GPi), inibindo excessivamente o tálamo e reduzindo o estímulo ao Córtex Motor Primário (M1).</p>
+        </div>
+        <div>
+          <h3>Modelagem Matemática Utilizada</h3>
+          <p>As coordenadas cartesianas (x, y, t) capturadas a ~60Hz são convertidas em coordenadas polares (r, θ) relativas ao centro da espiral ideal r(θ) = a + bθ. A série temporal do erro radial e(t) passa por análise espectral (DFT) para isolar bandas de tremor de repouso (4–6 Hz) de tremores fisiológicos (8–12 Hz).</p>
+        </div>
+      </div>
+      <div class="disclaimer">
+        <strong>Nota de Ética e Pesquisa Responsável:</strong> Esta aplicação é uma ferramenta educacional e de triagem cinemática experimental desenvolvida para o NeuroQuest 2026. Não constitui diagnóstico médico.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.getElementById('spiralCanvas');
+    const ctx = canvas.getContext('2d');
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    const A = 0, B = 8.5, MAX_THETA = 4 * Math.PI * 1.8;
+    let isDrawing = false, points = [], chartInstance = null;
+
+    function drawGuideSpiral() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.beginPath();
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 5]);
+      for (let theta = 0; theta <= MAX_THETA; theta += 0.05) {
+        const r = A + B * theta;
+        const x = centerX + r * Math.cos(theta);
+        const y = centerY + r * Math.sin(theta);
+        if (theta === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.fillStyle = '#0ea5e9';
+      ctx.arc(centerX, centerY, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function getCoords(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top, t: performance.now() };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      isDrawing = true; points = []; drawGuideSpiral();
+      const pt = getCoords(e); points.push(pt);
+      ctx.beginPath(); ctx.moveTo(pt.x, pt.y);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isDrawing) return;
+      const pt = getCoords(e); points.push(pt);
+      ctx.strokeStyle = '#1e40af'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+      ctx.lineTo(pt.x, pt.y); ctx.stroke();
+    });
+
+    canvas.addEventListener('pointerup', () => {
+      if (!isDrawing) return;
+      isDrawing = false;
+      if (points.length > 15) analyzeTrajectory(points);
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      points = []; drawGuideSpiral();
+      document.getElementById('statusText').textContent = 'Tela limpa. Desenhe novamente.';
+    });
+
+    document.querySelectorAll('.btn.sim').forEach(btn => {
+      btn.addEventListener('click', () => runSimulation(btn.dataset.mode));
+    });
+
+    function runSimulation(mode) {
+      drawGuideSpiral(); points = [];
+      let t = 0, dt = 16, theta = 0;
+      ctx.beginPath(); ctx.strokeStyle = '#1e40af'; ctx.lineWidth = 3;
+      while (theta <= MAX_THETA) {
+        let dTheta = 0.045, radialNoise = (Math.random() - 0.5) * 1.2, scale = 1.0;
+        if (mode === 'tremor') {
+          radialNoise += 7.5 * Math.sin(2 * Math.PI * 5.0 * (t / 1000));
+        } else if (mode === 'bradykinesia') {
+          dTheta = 0.018;
+          scale = 1 - (theta / MAX_THETA) * 0.32;
+          radialNoise += 2.0 * Math.sin(2 * Math.PI * 4.5 * (t / 1000));
+        }
+        const rIdeal = (A + B * theta) * scale;
+        const r = Math.max(0, rIdeal + radialNoise);
+        const x = centerX + r * Math.cos(theta);
+        const y = centerY + r * Math.sin(theta);
+        points.push({ x, y, t });
+        if (points.length === 1) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        theta += dTheta; t += dt;
+      }
+      ctx.stroke();
+      analyzeTrajectory(points);
+    }
+
+    function analyzeTrajectory(pts) {
+      let squaredErrors = 0, radialErrors = [], labels = [];
+      let prevAngle = null, unwrappedAngle = 0, totalAngularChange = 0;
+      for (let i = 0; i < pts.length; i++) {
+        const dx = pts[i].x - centerX, dy = pts[i].y - centerY;
+        const rReal = Math.hypot(dx, dy);
+        let angle = Math.atan2(dy, dx);
+        if (angle < 0) angle += 2 * Math.PI;
+        if (prevAngle !== null) {
+          let diff = angle - prevAngle;
+          if (diff < -Math.PI) diff += 2 * Math.PI;
+          if (diff > Math.PI) diff -= 2 * Math.PI;
+          unwrappedAngle += diff;
+          totalAngularChange += Math.abs(diff);
+        }
+        prevAngle = angle;
+        const rIdeal = A + B * Math.max(0, unwrappedAngle);
+        const error = rReal - rIdeal;
+        squaredErrors += error * error;
+        radialErrors.push(error);
+        labels.push(((pts[i].t - pts[0].t) / 1000).toFixed(1) + 's');
+      }
+      const rmse = Math.sqrt(squaredErrors / pts.length);
+      const durationSec = Math.max(0.1, (pts[pts.length - 1].t - pts[0].t) / 1000);
+      const meanAngularVel = totalAngularChange / durationSec;
+      const sampleRate = pts.length / durationSec;
+      const dominantFreq = computeDominantFrequency(radialErrors, sampleRate);
+      let jerkSum = 0;
+      for (let i = 2; i < radialErrors.length; i++) {
+        jerkSum += Math.abs(radialErrors[i] - 2 * radialErrors[i - 1] + radialErrors[i - 2]);
+      }
+      document.getElementById('statusText').textContent = `Análise concluída (${pts.length} pontos capturados em ${durationSec.toFixed(1)}s)`;
+      document.getElementById('rdiVal').textContent = `${rmse.toFixed(2)} px`;
+      document.getElementById('velVal').textContent = `${meanAngularVel.toFixed(2)} rad/s`;
+      document.getElementById('freqVal').textContent = `${dominantFreq.toFixed(1)} Hz`;
+      document.getElementById('jerkVal').textContent = (jerkSum / pts.length).toFixed(2);
+      generateClinicalInsight(rmse, meanAngularVel, dominantFreq);
+      renderChart(labels, radialErrors);
+    }
+
+    function computeDominantFrequency(signal, fs) {
+      const N = signal.length;
+      const mean = signal.reduce((a, b) => a + b, 0) / N;
+      const centered = signal.map(v => v - mean);
+      let maxMag = 0, peakFreq = 0;
+      for (let freq = 2.0; freq <= 12.0; freq += 0.25) {
+        let re = 0, im = 0;
+        for (let n = 0; n < N; n++) {
+          const phi = (2 * Math.PI * freq * n) / fs;
+          re += centered[n] * Math.cos(phi);
+          im -= centered[n] * Math.sin(phi);
+        }
+        const mag = Math.hypot(re, im);
+        if (mag > maxMag) { maxMag = mag; peakFreq = freq; }
+      }
+      return maxMag > N * 0.8 ? peakFreq : 0.0;
+    }
+
+    function generateClinicalInsight(rmse, vel, freq) {
+      const box = document.getElementById('clinicalInsight');
+      let findings = [];
+      if (freq >= 4.0 && freq <= 6.5) findings.push(`Oscilação rítmica detectada em <strong>${freq.toFixed(1)} Hz</strong> (faixa característica de tremor parkinsoniano de 4–6 Hz).`);
+      if (vel < 1.5) findings.push(`Velocidade angular reduzida (<strong>${vel.toFixed(2)} rad/s</strong>), compatível com lentidão de iniciação/execução motora (bradicinesia).`);
+      if (rmse > 14) findings.push(`Desvio radial elevado (<strong>${rmse.toFixed(1)} px</strong>), indicando redução progressiva de amplitude (micrografia) ou dismetria.`);
+      box.innerHTML = findings.length === 0
+        ? `<strong>Interpretação Neurofisiológica:</strong> Traçado dentro dos parâmetros cinemáticos esperados. Fluidez motora preservada sem oscilações patológicas significativas.`
+        : `<strong>Alertas Cinemáticos Detectados:</strong><ul>${findings.map(f => `<li>${f}</li>`).join('')}</ul>`;
+    }
+
+    function renderChart(labels, errors) {
+      const ctxChart = document.getElementById('deviationChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctxChart, {
+        type: 'line',
+        data: {
+          labels: labels.filter((_, i) => i % 3 === 0),
+          datasets: [{
+            label: 'Erro Radial ao Longo do Tempo (px)',
+            data: errors.filter((_, i) => i % 3 === 0),
+            borderColor: '#0ea5e9',
+            backgroundColor: 'rgba(14, 165, 233, 0.1)',
+            borderWidth: 2, pointRadius: 0, fill: true
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: { x: { display: false }, y: { title: { display: true, text: 'Desvio (px)' } } }
+        }
+      });
+    }
+    drawGuideSpiral();
+  </script>
+</body>
+</html>
